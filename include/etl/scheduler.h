@@ -394,6 +394,23 @@ namespace etl
       }
     }
 
+    void spin_once()
+    {
+      ETL_ASSERT(task_list.size() > 0, ETL_ERROR(etl::scheduler_no_tasks_exception));
+
+      bool idle = TSchedulerPolicy::schedule_tasks(task_list);
+
+      if (p_watchdog_callback)
+      {
+        (*p_watchdog_callback)();
+      }
+
+      if (idle && p_idle_callback)
+      {
+        (*p_idle_callback)();
+      }
+    }
+
   private:
 
     typedef etl::vector<etl::task*, MAX_TASKS> task_list_t;
